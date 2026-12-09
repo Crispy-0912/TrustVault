@@ -52,6 +52,10 @@ def create_app() -> FastAPI:
             response.headers.setdefault("X-Frame-Options", "DENY")
         return response
 
+    @app.get("/", tags=["Health"])
+    def root_status():
+        return {"service": "TrustVault API", "status": "running", "health": "/api/health"}
+
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
