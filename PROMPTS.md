@@ -67,3 +67,15 @@ This log documents genuine development steps, AI-generated code, real issues enc
 - **What I changed:** Rendered `<App />` directly in `main.jsx` and ensured `DocumentPreviewPage` cleans up object URLs on unmount via an `active` cancellation flag.
 - **Verification:** Verified `vite build` succeeded cleanly (`dist/` bundle generated with 0 errors).
 - **Outcome:** Opening a document preview performs one live authorization check and logs one `VIEW` audit entry.
+
+---
+
+### Entry 6 — Render Python 3.14 Default Breaking `pydantic-core` Build & PostgreSQL URL Normalization
+- **Timestamp:** 2026-12-09 23:38 IST
+- **What I asked:** Deploy the backend to Render using `render.yaml` and `backend/requirements.txt`.
+- **What was generated:** Initial `render.yaml` without an explicit Python runtime pin.
+- **Issue identified:** Render defaulted to `/opt/render/project/src/.venv/bin/python3.14`, for which `pydantic-core==2.27.1` lacked a prebuilt wheel, causing `pip` to invoke `maturin` / Rust `cargo` and fail with `Read-only file system (os error 30)` on `/usr/local/cargo/registry/cache`. Additionally, standard Supabase connection strings use `postgresql://` (which defaults SQLAlchemy to `psycopg2` instead of installed `psycopg` v3).
+- **How I identified it:** Observed the exact Render build log failure on `maturin` / `python3.14` and inspected `config.py` / `migrations/env.py` driver handling.
+- **What I changed:** Added `.python-version` (`3.11.9`) at the repository root, added `PYTHON_VERSION: "3.11.9"` in `render.yaml`, and added `postgres://` / `postgresql://` → `postgresql+psycopg://` normalization in `backend/app/core/config.py` and `migrations/env.py`.
+- **Verification:** Re-ran the 13-test Pytest security suite locally after the config/migration edits (`13 passed`).
+- **Outcome:** Ready to push and redeploy on Render using Python 3.11.9 prebuilt wheels.

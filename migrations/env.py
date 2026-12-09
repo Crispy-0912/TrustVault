@@ -27,11 +27,14 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    """Resolve database URL from environment or Settings."""
+    """Resolve database URL from environment or Settings, normalizing psycopg v3 scheme."""
     env_url = os.getenv("DATABASE_URL")
-    if env_url:
-        return env_url
-    return get_settings().DATABASE_URL
+    url = env_url.strip() if env_url else get_settings().DATABASE_URL
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 def run_migrations_offline() -> None:
